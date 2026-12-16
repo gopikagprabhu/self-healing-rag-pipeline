@@ -97,16 +97,35 @@ class VectorStore:
             result["distances"][0],
             strict=True,
         ):
-            chunk = Chunk(
-                chunk_id=chunk_id,
-                doc_id=str(meta["doc_id"]),
-                source=str(meta["source"]),
-                text=text,
-                position=int(meta["position"]),
-                page=int(meta["page"]) if "page" in meta else None,
-            )
+            chunk = self._to_chunk(chunk_id, text, meta)
             found.append(RetrievedChunk(chunk=chunk, retrieval_score=1.0 - float(distance)))
         return found
+
+    @staticmethod
+    def _to_chunk(chunk_id: str, text: str, meta: dict) -> Chunk:
+        return Chunk(
+            chunk_id=chunk_id,
+            doc_id=str(meta["doc_id"]),
+            source=str(meta["source"]),
+            text=text,
+            position=int(meta["position"]),
+            page=int(meta["page"]) if "page" in meta else None,
+        )
+
+    def all_chunks(self) -> list[Chunk]:
+        """Every stored chunk in document order (used to build the keyword index)."""
+        chunks: list[Chunk] = []
+        while True:
+            batch = self._collection.get(
+                include=["documents", "metadatas"], limit=_BATCH, offset=len(chunks)
+            )
+            if not batch["ids"]:
+                break
+            for chunk_id, text, meta in zip(
+                batch["ids"], batch["documents"], batch["metadatas"], strict=True
+            ):
+                chunks.append(self._to_chunk(chunk_id, text, meta))
+        return sorted(chunks, key=lambda c: (c.doc_id, c.position))
 
     def delete(self) -> None:
         """Remove this index version from disk. The object is unusable afterwards."""

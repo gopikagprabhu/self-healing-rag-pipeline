@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from shrag.generation.llm import LLM
 from shrag.generation.prompts import NOT_FOUND, SYSTEM_PROMPT, build_user_prompt
 from shrag.models import Chunk, RetrievedChunk
-from shrag.retrieval.retriever import DenseRetriever
+from shrag.retrieval.base import Retriever
 
 logger = logging.getLogger(__name__)
 
@@ -41,7 +41,7 @@ class Answer:
 class BaselineRAG:
     """Plain RAG with no self-healing. It is the yardstick for the improved version."""
 
-    def __init__(self, retriever: DenseRetriever, llm: LLM, top_k: int, context_size: int) -> None:
+    def __init__(self, retriever: Retriever, llm: LLM, top_k: int, context_size: int) -> None:
         if not 0 < context_size <= top_k:
             raise ValueError("context_size must be between 1 and top_k")
         self.retriever = retriever

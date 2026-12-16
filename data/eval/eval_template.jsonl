@@ -1,0 +1,13 @@
+# One JSON object per line. Lines starting with # are ignored. Copy this file to eval.jsonl and replace the examples.
+#
+# id               unique name, e.g. "q01"
+# question         what a user would ask
+# answerable       true if the documents contain the answer, false if they do not (default true)
+# expected_answer  the correct answer in your own words (required when answerable)
+# source           file path relative to data/raw, with forward slashes (required when answerable)
+# evidence         1-3 SHORT phrases (2-8 words) copied exactly from that file, containing the key facts
+# split            "dev" (used to tune and calibrate) or "test" (held out, used only for final results)
+#
+{"id": "q01", "question": "How many days do I have to return an item?", "expected_answer": "30 days from delivery.", "source": "policy.pdf", "evidence": ["within 30 days"], "split": "dev"}
+{"id": "q02", "question": "Which fee applies to late payment?", "expected_answer": "A 2% monthly fee.", "source": "terms.docx", "evidence": ["2% per month", "late payment"], "split": "test"}
+{"id": "q03", "question": "Who won the 2018 football world cup?", "answerable": false, "expected_answer": "Not covered by the documents.", "split": "dev"}

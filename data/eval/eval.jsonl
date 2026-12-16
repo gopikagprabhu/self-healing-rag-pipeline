@@ -1,0 +1,14 @@
+# One JSON object per line. Lines starting with # are ignored. Copy this file to eval.jsonl and replace the examples.
+#
+# id               unique name, e.g. "q01"
+# question         what a user would ask
+# answerable       true if the documents contain the answer, false if they do not (default true)
+# expected_answer  the correct answer in your own words (required when answerable)
+# source           file path relative to data/raw, with forward slashes (required when answerable)
+# evidence         1-3 SHORT phrases (2-8 words) copied exactly from that file, containing the key facts
+# split            "dev" (used to tune and calibrate) or "test" (held out, used only for final results)
+#
+
+{"id":"q01","question":"What does RAG combine?","expected_answer":"RAG combines information retrieval with large language models.","source":"rag_notes.txt","evidence":["combines information retrieval","with large language models"],"split":"dev"}
+{"id":"q02","question":"What are text chunks converted into for semantic search?","expected_answer":"Text chunks are converted into embeddings for semantic search.","source":"rag_notes.txt","evidence":["converted into embeddings","for semantic search"],"split":"test"}
+{"id":"q03","question":"Who won the 2018 football World Cup?","answerable":false,"expected_answer":"Not covered by the documents.","split":"dev"}

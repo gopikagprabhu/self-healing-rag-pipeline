@@ -29,6 +29,17 @@ class FakeEmbedder:
         return self._vector(text)
 
 
+class FakeLLM:
+    """A fake language model for testing without calling a real LLM."""
+
+    def __init__(self, reply: str = "Test answer [1].") -> None:
+        self.reply = reply
+        self.calls: list[tuple[str, str]] = []
+
+    def generate(self, system_prompt: str, user_prompt: str) -> str:
+        self.calls.append((system_prompt, user_prompt))
+        return self.reply
+
 @pytest.fixture
 def embedder() -> FakeEmbedder:
     return FakeEmbedder()
