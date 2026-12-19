@@ -38,31 +38,25 @@ class Answer:
     generation_ms: float = 0.0
 
 
-class BaselineRAG:
-    """Plain RAG with no self-healing. It is the yardstick for the improved version."""
+class AnswerGenerator:
+    """Turns already-retrieved chunks into a cited answer. Retrieval-agnostic."""
 
-    def __init__(self, retriever: Retriever, llm: LLM, top_k: int, context_size: int) -> None:
-        if not 0 < context_size <= top_k:
-            raise ValueError("context_size must be between 1 and top_k")
-        self.retriever = retriever
+    def __init__(self, llm: LLM) -> None:
         self.llm = llm
-        self.top_k = top_k
-        self.context_size = context_size
 
-    def ask(self, question: str) -> Answer:
-        question = question.strip()
-        if not question:
-            raise ValueError("question must not be empty")
-
-        start = time.perf_counter()
-        retrieved = self.retriever.retrieve(question, self.top_k)
-        retrieval_ms = (time.perf_counter() - start) * 1000
-
+    def generate(
+        self,
+        question: str,
+        retrieved: list[RetrievedChunk],
+        context_size: int,
+        retrieval_ms: float = 0.0,
+    ) -> Answer:
+        """Show the LLM the first `context_size` chunks of `retrieved` and parse its citations."""
         if not retrieved:  # nothing to ground an answer on: do not ask the LLM
             logger.warning("Empty retrieval for %r", question)
             return Answer(question, NOT_FOUND, False, [], [], [], retrieval_ms=retrieval_ms)
 
-        context = retrieved[: self.context_size]
+        context = retrieved[:context_size]
         start = time.perf_counter()
         text = self.llm.generate(SYSTEM_PROMPT, build_user_prompt(question, context))
         generation_ms = (time.perf_counter() - start) * 1000
@@ -87,3 +81,26 @@ class BaselineRAG:
             else:
                 invalid.append(number)
         return citations, invalid
+
+
+class BaselineRAG:
+    """Plain RAG with no self-healing. It is the yardstick for the improved version."""
+
+    def __init__(self, retriever: Retriever, llm: LLM, top_k: int, context_size: int) -> None:
+        if not 0 < context_size <= top_k:
+            raise ValueError("context_size must be between 1 and top_k")
+        self.retriever = retriever
+        self.llm = llm
+        self.generator = AnswerGenerator(llm)
+        self.top_k = top_k
+        self.context_size = context_size
+
+    def ask(self, question: str) -> Answer:
+        question = question.strip()
+        if not question:
+            raise ValueError("question must not be empty")
+
+        start = time.perf_counter()
+        retrieved = self.retriever.retrieve(question, self.top_k)
+        retrieval_ms = (time.perf_counter() - start) * 1000
+        return self.generator.generate(question, retrieved, self.context_size, retrieval_ms)

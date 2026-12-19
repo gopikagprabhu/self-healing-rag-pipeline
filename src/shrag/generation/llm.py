@@ -21,10 +21,18 @@ class OllamaLLM:
     """Chat with a model served by a local Ollama server (free, runs offline)."""
 
     def __init__(
-        self, model_name: str, host: str, temperature: float = 0.0, client: Any = None
+        self,
+        model_name: str,
+        host: str,
+        temperature: float = 0.0,
+        client: Any = None,
+        num_ctx: int = 8192,
     ) -> None:
         self.model_name = model_name
         self.temperature = temperature  # 0 = as repeatable as the model allows
+        # Ollama silently cuts prompts that exceed its context window, and its default is
+        # small. 8192 tokens fits ~10 retrieved chunks plus the question and instructions.
+        self.num_ctx = num_ctx
         if client is None:
             import ollama
 
@@ -35,7 +43,7 @@ class OllamaLLM:
         response = self._client.chat(
             model=self.model_name,
             messages=messages,
-            options={"temperature": self.temperature},
+            options={"temperature": self.temperature, "num_ctx": self.num_ctx},
             **extra,
         )
         return response["message"]["content"] or ""

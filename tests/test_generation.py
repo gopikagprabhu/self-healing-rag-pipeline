@@ -94,7 +94,7 @@ def test_ollama_strips_think_blocks_and_sends_messages() -> None:
     assert llm.generate("sys", "usr") == "The answer [1]."
     call = client.calls[0]
     assert call["messages"][0] == {"role": "system", "content": "sys"}
-    assert call["think"] is False and call["options"] == {"temperature": 0.0}
+    assert call["think"] is False and call["options"] == {"temperature": 0.0, "num_ctx": 8192}
 
 
 def test_ollama_retries_without_think_for_models_that_lack_it() -> None:

@@ -1,0 +1,67 @@
+{
+  "meta": {
+    "index": "baseline",
+    "split": "dev",
+    "dataset": "ae0805330fcc",
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "context_size": 5,
+    "low_top1": 0.5471,
+    "detector": {
+      "true_positives": 1,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "true_negatives": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  },
+  "summary": {
+    "n_answerable": 1,
+    "n_unanswerable": 1,
+    "mrr": 1.0,
+    "precision@1": 1.0,
+    "recall@1": 1.0,
+    "hit@1": 1.0,
+    "precision@3": 1.0,
+    "recall@3": 1.0,
+    "hit@3": 1.0,
+    "precision@5": 1.0,
+    "recall@5": 1.0,
+    "hit@5": 1.0,
+    "precision@10": 1.0,
+    "recall@10": 1.0,
+    "hit@10": 1.0,
+    "precision@20": 1.0,
+    "recall@20": 1.0,
+    "hit@20": 1.0,
+    "context_failure_rate": 0.0,
+    "mean_retrieval_ms": 8891.265,
+    "answerable_mean_top1": 0.6735,
+    "unanswerable_mean_top1": 0.4206
+  },
+  "cases": [
+    {
+      "id": "q01",
+      "question": "What does RAG combine?",
+      "answerable": true,
+      "top1_score": 0.6735,
+      "first_relevant_rank": 1,
+      "context_hit": true,
+      "retrieved_chunk_ids": [
+        "c4ed3f311800-c0000"
+      ]
+    },
+    {
+      "id": "q03",
+      "question": "Who won the 2018 football World Cup?",
+      "answerable": false,
+      "top1_score": 0.4206,
+      "first_relevant_rank": null,
+      "context_hit": null,
+      "retrieved_chunk_ids": [
+        "c4ed3f311800-c0000"
+      ]
+    }
+  ]
+}
