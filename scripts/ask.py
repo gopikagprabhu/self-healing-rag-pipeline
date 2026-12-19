@@ -11,6 +11,7 @@ from shrag.generation.answerer import BaselineRAG
 from shrag.generation.llm import OllamaLLM
 from shrag.logging_setup import setup_logging
 from shrag.retrieval.retriever import DenseRetriever
+from shrag.retrieval.registry import resolve_index_name
 from shrag.retrieval.vector_store import VectorStore
 
 
@@ -18,8 +19,9 @@ def main() -> None:
     settings = get_settings()
     parser = argparse.ArgumentParser(description="Ask the baseline RAG pipeline.")
     parser.add_argument("question")
-    parser.add_argument("--name", default="baseline")
+    parser.add_argument("--name", default=None, help="index version (default: the active one)")
     args = parser.parse_args()
+    args.name = resolve_index_name(args.name, settings.index_dir / "registry.json")
 
     setup_logging()
     store = VectorStore(settings.index_dir / "chroma", args.name, settings.embedding_model)

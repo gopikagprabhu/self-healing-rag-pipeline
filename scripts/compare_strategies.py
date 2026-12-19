@@ -34,18 +34,20 @@ from shrag.retrieval.keyword import BM25Retriever
 from shrag.retrieval.pipeline import RetrievalStrategy, SearchPipeline
 from shrag.retrieval.query_expansion import QueryExpander
 from shrag.retrieval.retriever import DenseRetriever
+from shrag.retrieval.registry import resolve_index_name
 from shrag.retrieval.vector_store import VectorStore
 
 
 def main() -> int:
     settings = get_settings()
     parser = argparse.ArgumentParser(description="Compare retrieval strategies.")
-    parser.add_argument("--name", default="baseline")
+    parser.add_argument("--name", default=None, help="index version (default: the active one)")
     parser.add_argument("--dataset", default=str(settings.eval_dir / "eval.jsonl"))
     parser.add_argument("--split", choices=["dev", "test", "all"], default="dev")
     parser.add_argument("--with-expansion", action="store_true")
     parser.add_argument("--calibrate", action="store_true")
     args = parser.parse_args()
+    args.name = resolve_index_name(args.name, settings.index_dir / "registry.json")
     if args.calibrate and args.split != "dev":
         print("Calibrate on the dev split only; using test questions would leak into the result.")
         return 1

@@ -26,17 +26,19 @@ from shrag.evaluation.evaluator import evaluate_retrieval, save_report
 from shrag.ingestion.pipeline import load_directory
 from shrag.logging_setup import setup_logging
 from shrag.retrieval.retriever import DenseRetriever
+from shrag.retrieval.registry import resolve_index_name
 from shrag.retrieval.vector_store import VectorStore
 
 
 def main() -> int:
     settings = get_settings()
     parser = argparse.ArgumentParser(description="Evaluate retrieval.")
-    parser.add_argument("--name", default="baseline", help="index to evaluate")
+    parser.add_argument("--name", default=None, help="index version (default: the active one)", help="index to evaluate")
     parser.add_argument("--dataset", default=str(settings.eval_dir / "eval.jsonl"))
     parser.add_argument("--split", choices=["dev", "test", "all"], default="dev")
     parser.add_argument("--calibrate", action="store_true")
     args = parser.parse_args()
+    args.name = resolve_index_name(args.name, settings.index_dir / "registry.json")
     if args.calibrate and args.split != "dev":
         print("Calibrate on the dev split only; using test questions would leak into the result.")
         return 1

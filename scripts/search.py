@@ -6,6 +6,7 @@ from shrag.config import get_settings
 from shrag.embeddings.encoder import SentenceEmbedder
 from shrag.logging_setup import setup_logging
 from shrag.retrieval.retriever import DenseRetriever
+from shrag.retrieval.registry import resolve_index_name
 from shrag.retrieval.vector_store import VectorStore
 
 
@@ -13,9 +14,10 @@ def main() -> None:
     settings = get_settings()
     parser = argparse.ArgumentParser(description="Semantic search over an index.")
     parser.add_argument("query")
-    parser.add_argument("--name", default="baseline")
+    parser.add_argument("--name", default=None, help="index version (default: the active one)")
     parser.add_argument("--k", type=int, default=5)
     args = parser.parse_args()
+    args.name = resolve_index_name(args.name, settings.index_dir / "registry.json")
 
     setup_logging()
     store = VectorStore(settings.index_dir / "chroma", args.name, settings.embedding_model)
